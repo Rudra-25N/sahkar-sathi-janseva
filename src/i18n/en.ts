@@ -1,3 +1,5 @@
+import { enExtra } from "./en.extra";
+
 export const en = {
   appName: "Sahkar Saathi",
   tagline: "Your digital companion for cooperatives",
@@ -305,6 +307,7 @@ export const en = {
     micFailed: "Sorry, your voice could not be understood. Please try again.",
     goToChat: "Open chatbot",
   },
+  extra: enExtra,
 };
 
 export type Dict = typeof en;

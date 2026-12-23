@@ -1,4 +1,5 @@
 import type { Dict } from "./en";
+import { hiExtra } from "./hi.extra";
 
 export const hi: Dict = {
   appName: "सहकार साथी",
@@ -306,4 +307,5 @@ export const hi: Dict = {
     micFailed: "क्षमा करें, आपकी आवाज़ समझ नहीं आई। कृपया फिर से कोशिश करें।",
     goToChat: "चैटबॉट खोलें",
   },
+  extra: hiExtra,
 };

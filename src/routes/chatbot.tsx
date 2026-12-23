@@ -1,5 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Info, Mic, Send, Square, Trash2, Volume2 } from "lucide-react";
+import {
+  BookOpen,
+  Building2,
+  Info,
+  Landmark,
+  MessageSquareWarning,
+  Mic,
+  PiggyBank,
+  Send,
+  Sprout,
+  Square,
+  Trash2,
+  Volume2,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -7,8 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useVoice } from "@/hooks/use-voice";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { matchTopic, SUGGESTION_TOPICS } from "@/lib/chatbot";
-import type { SuggestionTopic, TopicId } from "@/lib/chatbot";
+import { answerText, CATEGORIES, FOLLOW_UPS, matchTopic, questionText } from "@/lib/chatbot";
+import type { CategoryId, SuggestionTopic, TopicId } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chatbot")({
@@ -42,13 +56,33 @@ type Message =
 const WELCOME: Message = { id: 0, role: "bot", topic: "welcome" };
 const MAX_QUESTION_LENGTH = 300;
 
+const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
+  laws: BookOpen,
+  schemes: Landmark,
+  pmfby: Sprout,
+  pacs: Building2,
+  finance: PiggyBank,
+  grievance: MessageSquareWarning,
+};
+
+const CHIP =
+  "cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm text-foreground transition-colors hover:border-primary hover:bg-secondary";
+
 function ChatbotPage() {
   const { t, speechLang } = useLanguage();
+  const x = t.extra.chat;
   const voice = useVoice(speechLang);
   const [messages, setMessages] = useState<Message[]>([WELCOME]);
   const [input, setInput] = useState("");
+  const [category, setCategory] = useState<CategoryId>("laws");
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const last = messages[messages.length - 1];
+  const lastTopic = last?.role === "bot" && last.topic !== "welcome" ? last.topic : undefined;
+  // Voice input answers later, so it reads the latest topic from a ref.
+  const lastTopicRef = useRef(lastTopic);
+  lastTopicRef.current = lastTopic;
 
   useEffect(() => {
     const list = listRef.current;
@@ -56,7 +90,10 @@ function ChatbotPage() {
   }, [messages]);
 
   function ask(question: { text: string } | { suggestion: SuggestionTopic }) {
-    const topic = "suggestion" in question ? question.suggestion : matchTopic(question.text);
+    const topic =
+      "suggestion" in question
+        ? question.suggestion
+        : matchTopic(question.text, lastTopicRef.current);
     const userId = nextId.current++;
     const botId = nextId.current++;
     setMessages((current) => [
@@ -92,6 +129,8 @@ function ChatbotPage() {
               ? t.voice.notSupported
               : null;
 
+  const samples = CATEGORIES.find((item) => item.id === category)?.topics ?? [];
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -111,14 +150,14 @@ function ChatbotPage() {
         ref={listRef}
         role="log"
         aria-live="polite"
-        className="mt-4 h-[26rem] space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-4"
+        className="mt-4 h-[24rem] space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-4"
       >
         {messages.map((message) => {
           const isBot = message.role === "bot";
           const text = isBot
-            ? t.chat.answers[message.topic]
+            ? answerText(t, message.topic)
             : "suggestion" in message
-              ? t.chat.suggestions[message.suggestion]
+              ? questionText(t, message.suggestion)
               : message.text;
           const speakId = `chat-${message.id}`;
           const speaking = voice.speakingId === speakId;
@@ -149,6 +188,23 @@ function ChatbotPage() {
             </div>
           );
         })}
+        {lastTopic && (
+          <div data-testid="follow-ups">
+            <p className="text-xs font-semibold text-muted-foreground">{x.followUpTitle}</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {FOLLOW_UPS[lastTopic].map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => ask({ suggestion: topic })}
+                  className={CHIP}
+                >
+                  {questionText(t, topic)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-3 flex gap-2">
@@ -188,17 +244,38 @@ function ChatbotPage() {
         </p>
       )}
 
-      <section className="mt-6">
-        <h2 className="text-base font-semibold">{t.chat.suggestionsTitle}</h2>
+      <section className="mt-6 rounded-lg border border-border bg-card p-4">
+        <h2 className="text-base font-semibold">{x.categoriesTitle}</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {CATEGORIES.map(({ id }) => {
+            const Icon = CATEGORY_ICONS[id];
+            const active = id === category;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(id)}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-foreground hover:border-primary hover:bg-secondary",
+                )}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className="min-w-0 break-words">{x.categories[id]}</span>
+              </button>
+            );
+          })}
+        </div>
+        <h3 className="mt-4 text-sm font-semibold text-muted-foreground">
+          {t.chat.suggestionsTitle}
+        </h3>
         <div className="mt-2 flex flex-wrap gap-2">
-          {SUGGESTION_TOPICS.map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              onClick={() => ask({ suggestion: topic })}
-              className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm text-foreground transition-colors hover:border-primary hover:bg-secondary"
-            >
-              {t.chat.suggestions[topic]}
+          {samples.map((topic) => (
+            <button key={topic} type="button" onClick={() => ask({ suggestion: topic })} className={CHIP}>
+              {questionText(t, topic)}
             </button>
           ))}
         </div>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Info, Trash2 } from "lucide-react";
+import { CheckCircle2, Info, Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -18,6 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/i18n/LanguageContext";
 import {
   COMPLAINT_CATEGORIES,
+  COMPLAINT_STAGES,
+  complaintStage,
   loadComplaints,
   saveComplaints,
   validateComplaint,
@@ -48,7 +50,11 @@ export const Route = createFileRoute("/grievance")({
 function GrievancePage() {
   const { t } = useLanguage();
   const g = t.grievance;
+  const x = t.extra.grievance;
   const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [trackId, setTrackId] = useState("");
+  const [tracked, setTracked] = useState<{ complaint: Complaint | null; now: number } | null>(null);
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [invalid, setInvalid] = useState<ComplaintField[]>([]);
@@ -61,7 +67,7 @@ function GrievancePage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const result = validateComplaint({ name, category, description });
+    const result = validateComplaint({ name, mobile, category, description });
     if (!result.ok) {
       setInvalid(result.invalid);
       setSubmittedId(null);
@@ -77,7 +83,10 @@ function GrievancePage() {
     saveComplaints(next);
     setSubmittedId(complaint.id);
     setInvalid([]);
+    setTrackId(complaint.id);
+    setTracked(null);
     setName("");
+    setMobile("");
     setCategory("");
     setDescription("");
   }
@@ -86,7 +95,22 @@ function GrievancePage() {
     setComplaints([]);
     saveComplaints([]);
     setSubmittedId(null);
+    setTracked(null);
   }
+
+  function track(id: string) {
+    const query = id.trim().toUpperCase();
+    if (!query) return;
+    setTrackId(query);
+    setTracked({
+      complaint: complaints.find((item) => item.id.toUpperCase() === query) ?? null,
+      now: Date.now(),
+    });
+  }
+
+  const trackedStage = tracked?.complaint
+    ? COMPLAINT_STAGES.indexOf(complaintStage(tracked.complaint.createdAt, tracked.now))
+    : -1;
 
   const has = (field: ComplaintField) => invalid.includes(field);
 
@@ -96,7 +120,9 @@ function GrievancePage() {
 
       <p className="mb-4 flex gap-2 rounded-md border border-border bg-secondary p-3 text-sm text-secondary-foreground">
         <Info className="mt-0.5 size-4 shrink-0" />
-        <span>{g.demoNote}</span>
+        <span>
+          {g.demoNote} {x.portalNote}
+        </span>
       </p>
 
       {submittedId && (
@@ -136,6 +162,28 @@ function GrievancePage() {
           {has("name") && (
             <p id="complaint-name-error" className="text-sm text-destructive">
               {g.errors.name}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="complaint-mobile">{x.mobile}</Label>
+          <Input
+            id="complaint-mobile"
+            type="tel"
+            inputMode="numeric"
+            value={mobile}
+            onChange={(event) => setMobile(event.target.value.replace(/\D/g, "").slice(0, 10))}
+            placeholder={x.mobilePlaceholder}
+            maxLength={10}
+            autoComplete="tel-national"
+            aria-invalid={has("mobile")}
+            aria-describedby={has("mobile") ? "complaint-mobile-error" : undefined}
+            className="h-11 text-base"
+          />
+          {has("mobile") && (
+            <p id="complaint-mobile-error" className="text-sm text-destructive">
+              {x.mobileError}
             </p>
           )}
         </div>
@@ -191,6 +239,64 @@ function GrievancePage() {
         </Button>
       </form>
 
+      <section className="mt-8 rounded-lg border border-border bg-card p-6">
+        <h2 className="text-xl font-semibold">{x.trackTitle}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{x.trackIntro}</p>
+        <form
+          className="mt-3 flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            track(trackId);
+          }}
+        >
+          <Input
+            value={trackId}
+            onChange={(event) => setTrackId(event.target.value)}
+            placeholder={x.trackPlaceholder}
+            aria-label={g.reference}
+            maxLength={40}
+            className="h-11 min-w-0 flex-1 font-mono text-base"
+          />
+          <Button type="submit" className="h-11 shrink-0 px-5" disabled={!trackId.trim()}>
+            <Search />
+            {x.trackButton}
+          </Button>
+        </form>
+        {tracked && !tracked.complaint && (
+          <p role="status" className="mt-3 text-sm text-destructive">
+            {x.notFound}
+          </p>
+        )}
+        {tracked?.complaint && (
+          <div role="status" className="mt-4 rounded-md border border-border bg-secondary p-4">
+            <p className="text-sm">
+              {g.reference}:{" "}
+              <span className="font-mono font-semibold">{tracked.complaint.id}</span> ·{" "}
+              {g.categories[tracked.complaint.category]}
+            </p>
+            <p className="mt-2 text-sm font-semibold">
+              {x.statusLabel}: {x.stages[COMPLAINT_STAGES[trackedStage] ?? "received"]}
+            </p>
+            <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+              {COMPLAINT_STAGES.map((stage, index) => (
+                <li
+                  key={stage}
+                  className={
+                    index <= trackedStage
+                      ? "flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+                      : "flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm text-muted-foreground"
+                  }
+                >
+                  <span className="font-semibold">{index + 1}.</span>
+                  {x.stages[stage]}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 text-xs text-muted-foreground">{x.statusNote}</p>
+          </div>
+        )}
+      </section>
+
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-semibold">
@@ -211,7 +317,12 @@ function GrievancePage() {
               <li key={complaint.id} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-semibold">{complaint.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{complaint.id}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-xs text-muted-foreground">{complaint.id}</span>
+                    <Button variant="outline" size="xs" onClick={() => track(complaint.id)}>
+                      {x.trackButton}
+                    </Button>
+                  </span>
                 </div>
                 <p className="mt-1 inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
                   {g.categories[complaint.category]}

@@ -7,7 +7,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { Button } from "@/components/ui/button";
 import { useVoice } from "@/hooks/use-voice";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { matchTopic } from "@/lib/chatbot";
+import { answerText, matchTopic } from "@/lib/chatbot";
 import type { TopicId } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +40,7 @@ function VoicePage() {
   const [heard, setHeard] = useState<string | null>(null);
   const [topic, setTopic] = useState<TopicId | null>(null);
 
-  const answer = topic ? t.chat.answers[topic] : null;
+  const answer = topic ? answerText(t, topic) : null;
 
   function handleMic() {
     if (voice.listening) {
@@ -52,7 +52,7 @@ function VoicePage() {
       const matched = matchTopic(text);
       setHeard(text);
       setTopic(matched);
-      voice.speak("voice-answer", t.chat.answers[matched]);
+      voice.speak("voice-answer", answerText(t, matched));
     });
   }
 

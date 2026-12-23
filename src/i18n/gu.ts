@@ -1,4 +1,5 @@
 import type { Dict } from "./en";
+import { guExtra } from "./gu.extra";
 
 export const gu: Dict = {
   appName: "સહકાર સાથી",
@@ -306,4 +307,5 @@ export const gu: Dict = {
     micFailed: "માફ કરશો, તમારો અવાજ સમજાયો નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
     goToChat: "ચેટબોટ ખોલો",
   },
+  extra: guExtra,
 };

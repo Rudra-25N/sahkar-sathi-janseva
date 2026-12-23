@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- All visible text lives in `src/i18n/{en,hi,gu}.ts` (type `Dict` from `en.ts`) and is read with `useLanguage()`; never hard-code UI strings in components. Why: the whole site must switch language.
+- All visible text lives in `src/i18n/{en,hi,gu}.ts` and their `*.extra.ts` files (under `t.extra`) (type `Dict` from `en.ts`) and is read with `useLanguage()`; never hard-code UI strings in components. Why: the whole site must switch language.
 - Chat messages are stored by topic id, not text, and resolved from the dictionary at render. Why: the conversation follows the selected language.
 - The chatbot is keyword matching in `src/lib/chatbot.ts` with local answers; no AI or backend. Why: it is a labelled demo prototype.
 - The four information pages share `src/components/InfoPage.tsx`; add content in the dictionaries, not in route files.

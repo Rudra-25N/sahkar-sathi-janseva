@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type React from "react";
 import type { ReactNode } from "react";
 
 import { en, type Dict } from "./en";
@@ -27,7 +28,10 @@ interface LanguageValue {
   t: Dict;
 }
 
-const LanguageContext = createContext<LanguageValue | null>(null);
+// Kept on globalThis so a live code update reuses the same context instead of
+// creating a second one that the already-mounted provider does not feed.
+const store = globalThis as { __sahkarLanguageContext?: React.Context<LanguageValue | null> };
+const LanguageContext = (store.__sahkarLanguageContext ??= createContext<LanguageValue | null>(null));
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");

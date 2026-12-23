@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChatbotRouteImport } from './routes/chatbot'
+import { Route as CropInsuranceRouteImport } from './routes/crop-insurance'
+import { Route as FinancialLiteracyRouteImport } from './routes/financial-literacy'
+import { Route as GrievanceRouteImport } from './routes/grievance'
+import { Route as LawsRouteImport } from './routes/laws'
+import { Route as SchemesRouteImport } from './routes/schemes'
+import { Route as VoiceRouteImport } from './routes/voice'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatbotRoute = ChatbotRouteImport.update({
+  id: '/chatbot',
+  path: '/chatbot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CropInsuranceRoute = CropInsuranceRouteImport.update({
+  id: '/crop-insurance',
+  path: '/crop-insurance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancialLiteracyRoute = FinancialLiteracyRouteImport.update({
+  id: '/financial-literacy',
+  path: '/financial-literacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrievanceRoute = GrievanceRouteImport.update({
+  id: '/grievance',
+  path: '/grievance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LawsRoute = LawsRouteImport.update({
+  id: '/laws',
+  path: '/laws',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchemesRoute = SchemesRouteImport.update({
+  id: '/schemes',
+  path: '/schemes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoiceRoute = VoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chatbot': typeof ChatbotRoute
+  '/crop-insurance': typeof CropInsuranceRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/grievance': typeof GrievanceRoute
+  '/laws': typeof LawsRoute
+  '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chatbot': typeof ChatbotRoute
+  '/crop-insurance': typeof CropInsuranceRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/grievance': typeof GrievanceRoute
+  '/laws': typeof LawsRoute
+  '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chatbot': typeof ChatbotRoute
+  '/crop-insurance': typeof CropInsuranceRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/grievance': typeof GrievanceRoute
+  '/laws': typeof LawsRoute
+  '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/chatbot'
+    | '/crop-insurance'
+    | '/financial-literacy'
+    | '/grievance'
+    | '/laws'
+    | '/schemes'
+    | '/voice'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/chatbot'
+    | '/crop-insurance'
+    | '/financial-literacy'
+    | '/grievance'
+    | '/laws'
+    | '/schemes'
+    | '/voice'
+  id:
+    | '__root__'
+    | '/'
+    | '/chatbot'
+    | '/crop-insurance'
+    | '/financial-literacy'
+    | '/grievance'
+    | '/laws'
+    | '/schemes'
+    | '/voice'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChatbotRoute: typeof ChatbotRoute
+  CropInsuranceRoute: typeof CropInsuranceRoute
+  FinancialLiteracyRoute: typeof FinancialLiteracyRoute
+  GrievanceRoute: typeof GrievanceRoute
+  LawsRoute: typeof LawsRoute
+  SchemesRoute: typeof SchemesRoute
+  VoiceRoute: typeof VoiceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chatbot': {
+      id: '/chatbot'
+      path: '/chatbot'
+      fullPath: '/chatbot'
+      preLoaderRoute: typeof ChatbotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crop-insurance': {
+      id: '/crop-insurance'
+      path: '/crop-insurance'
+      fullPath: '/crop-insurance'
+      preLoaderRoute: typeof CropInsuranceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financial-literacy': {
+      id: '/financial-literacy'
+      path: '/financial-literacy'
+      fullPath: '/financial-literacy'
+      preLoaderRoute: typeof FinancialLiteracyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grievance': {
+      id: '/grievance'
+      path: '/grievance'
+      fullPath: '/grievance'
+      preLoaderRoute: typeof GrievanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laws': {
+      id: '/laws'
+      path: '/laws'
+      fullPath: '/laws'
+      preLoaderRoute: typeof LawsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schemes': {
+      id: '/schemes'
+      path: '/schemes'
+      fullPath: '/schemes'
+      preLoaderRoute: typeof SchemesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voice': {
+      id: '/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof VoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChatbotRoute: ChatbotRoute,
+  CropInsuranceRoute: CropInsuranceRoute,
+  FinancialLiteracyRoute: FinancialLiteracyRoute,
+  GrievanceRoute: GrievanceRoute,
+  LawsRoute: LawsRoute,
+  SchemesRoute: SchemesRoute,
+  VoiceRoute: VoiceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
